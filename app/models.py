@@ -23,7 +23,7 @@ class Event(Base):
     company_id = Column(Integer,ForeignKey("companies.id"),nullable=False)
     event_type = Column(String,nullable=False)
     page_url = Column(String,nullable=True)
-    button_id = Column(Integer,nullable=True)
+    button_id = Column(String,nullable=True)
     feature_name = Column(String,nullable=True)
     user_id = Column(String,nullable=True)
     ip_address = Column(String,nullable=True)

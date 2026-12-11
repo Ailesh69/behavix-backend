@@ -1,6 +1,6 @@
 import secrets
-from datetime import datetime , timedelta
-from jose import jwt , JWTError
+from datetime import datetime , timedelta , timezone
+import jwt
 from passlib.context import CryptContext
 from fastapi import HTTPException , Depends , Header
 from sqlalchemy.orm import Session
@@ -23,7 +23,7 @@ def generate_api_key() -> str:
 
 def create_access_token(data:dict) -> str:
     to_encode = data.copy()
-    expire = datetime.utcnow() + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
+    expire = datetime.now(timezone.utc) + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
     to_encode.update({"exp":expire})
     return jwt.encode(to_encode , SECRET_KEY , algorithm=ALGORITHM)
 
@@ -34,7 +34,7 @@ def get_current_company(credentials: HTTPAuthorizationCredentials = Depends(secu
         company_id = payload.get("company_id")
         if not company_id:
             raise HTTPException(status_code=401, detail="Invalid token")
-    except JWTError:
+    except jwt.InvalidTokenError:
         raise HTTPException(status_code=401, detail="Invalid token")
     company = db.query(models.Company).filter(models.Company.id == company_id).first()
     if not company:

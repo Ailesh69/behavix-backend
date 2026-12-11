@@ -1,17 +1,20 @@
-from pydantic import BaseModel , ConfigDict , EmailStr , field_validator
+from pydantic import BaseModel , ConfigDict , EmailStr , Field , field_validator
+import json
 from typing import Optional, Any
 from datetime import datetime
 import re
 
 #company schema
 class CompanyRegister(BaseModel):
-    name : str
+    name : str = Field(max_length=100)
     email : EmailStr
     password : str
 
     @field_validator("password")
     @classmethod
     def validate_password(cls, v):
+        if len(v.encode()) > 72:
+            raise ValueError("Password must be at most 72 bytes")  # bcrypt ignores the rest
         if len(v) < 8 :
             raise ValueError("Password must be greater than 8 characters")
         if not re.search(r"\d",v):
@@ -29,7 +32,7 @@ class CompanyRegister(BaseModel):
 
 class CompanyLogin(BaseModel):
     email: EmailStr
-    password: str
+    password: str = Field(max_length=200)
 
 class CompanyResponse(BaseModel):
     id: int
@@ -46,12 +49,19 @@ class Token(BaseModel):
 #Event schema
 class EventCreate(BaseModel):
     event_type: str
-    page_url: Optional[str] = None
-    button_id: Optional[str] = None
-    feature_name: Optional[str] = None
-    user_id: Optional[str] = None
-    ip_address: Optional[str] = None
+    page_url: Optional[str] = Field(None, max_length=2048)
+    button_id: Optional[str] = Field(None, max_length=200)
+    feature_name: Optional[str] = Field(None, max_length=200)
+    user_id: Optional[str] = Field(None, max_length=200)
+    ip_address: Optional[str] = Field(None, max_length=45)
     metadata: Optional[Any] = None
+
+    @field_validator("metadata")
+    @classmethod
+    def validate_metadata_size(cls, v):
+        if v is not None and len(json.dumps(v)) > 4096:
+            raise ValueError("metadata must be at most 4 KB as JSON")
+        return v
 
     @field_validator("event_type")
     @classmethod
