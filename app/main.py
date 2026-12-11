@@ -5,7 +5,7 @@ from slowapi.errors import RateLimitExceeded
 from .limiter import limiter
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.openapi.utils import get_openapi
-from .routes import auth, events, company , analytics , insights
+from .routes import auth, events, company , analytics , insights , demo
 
 app = FastAPI(title="Behavix API", version="1.0")
 app.state.limiter = limiter
@@ -35,6 +35,7 @@ app.include_router(events.router)
 app.include_router(company.router)
 app.include_router(analytics.router)
 app.include_router(insights.router)
+app.include_router(demo.router)
 
 def custom_openapi():
     if app.openapi_schema:

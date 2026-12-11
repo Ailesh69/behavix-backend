@@ -9,6 +9,7 @@ SECRET_KEY = os.getenv("SECRET_KEY")
 ALGORITHM = "HS256"  # fixed: never let config pick the algorithm
 ACCESS_TOKEN_EXPIRE_MINUTES = 30
 GROQ_API_KEY = os.getenv("GROQ_API_KEY")
+DEMO_EMAIL = os.getenv("DEMO_EMAIL")  # optional: the public demo workspace
 
 
 if not DATABASE_URL:

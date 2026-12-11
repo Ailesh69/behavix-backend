@@ -63,3 +63,20 @@ def test_events_listing_is_bounded():
 def test_password_over_72_bytes_rejected():
     r = client.post("/auth/register", json={"name": "A", "email": "p@example.com", "password": "1!" + "a" * 80})
     assert r.status_code == 422
+
+
+def test_demo_workspace():
+    import app.config, app.routes.demo, app.routes.company
+    assert client.get("/demo/key").status_code == 404  # not configured
+    key, _ = company("demo@example.com")
+    for m in (app.config, app.routes.demo, app.routes.company):
+        m.DEMO_EMAIL = "demo@example.com"
+    try:
+        assert client.get("/demo/key").json()["api_key"] == key
+        tok = client.post("/demo/session").json()["access_token"]
+        h = {"Authorization": f"Bearer {tok}"}
+        assert client.get("/company/me", headers=h).json()["email"] == "demo@example.com"
+        assert client.post("/company/regenerate-key", headers=h).status_code == 403
+    finally:
+        for m in (app.config, app.routes.demo, app.routes.company):
+            m.DEMO_EMAIL = None
