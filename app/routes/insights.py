@@ -72,7 +72,7 @@ def get_insights(
     """
 
     response = groq_client.chat.completions.create(
-        model="llama-3.3-70b-versatile",
+        model="openai/gpt-oss-120b",
         messages=[
             {"role": "system","content": "You are an expert product analyst who gives clear, actionable insights from user behavior data."},
             {"role": "user", "content": prompt}
